@@ -71,7 +71,7 @@ export default function WDigiLabContent() {
               {t("titleHighlight")}
             </span>
           </h1>
-          <p className="dv-hero-sub mx-auto max-w-2xl text-lg text-white/50 sm:text-xl"
+          <p className="dv-hero-sub mx-auto max-w-2xl text-lg text-white sm:text-xl"
             style={{ fontFamily: "var(--font-barlow), system-ui, sans-serif" }}>
             {t("subtitle")}
           </p>
