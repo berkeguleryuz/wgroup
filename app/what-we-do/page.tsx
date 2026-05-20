@@ -3,8 +3,14 @@ import { getTranslations } from "next-intl/server";
 import Content from "./_content";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("whatWeDo");
-  return { title: t("title"), description: t("description") };
+  const t = await getTranslations("mission");
+  const title = `${t("title")} ${t("titleHighlight")}`;
+  const description = t("intro");
+  return {
+    title,
+    description,
+    openGraph: { title: `${title} | WGroup GmbH`, description },
+  };
 }
 
 export default function Page() {

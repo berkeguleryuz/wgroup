@@ -4,7 +4,13 @@ import Content from "./_content";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("socialResponsibility");
-  return { title: t("title"), description: t("subtitle") };
+  const title = `${t("title")} ${t("titleHighlight")}`;
+  const description = t("subtitle");
+  return {
+    title,
+    description,
+    openGraph: { title: `${title} | WGroup GmbH`, description },
+  };
 }
 
 export default function Page() {
