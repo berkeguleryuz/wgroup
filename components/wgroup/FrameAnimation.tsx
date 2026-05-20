@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { useRef } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { useGSAP } from "@gsap/react";
 import { useTranslations } from "next-intl";
 
 const cardKeys = ["card1", "card2", "card3", "card4"] as const;
@@ -11,57 +12,56 @@ export default function FrameAnimation() {
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const t = useTranslations("frameAnimation");
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      cardRefs.current.forEach((card, i) => {
-        if (!card) return;
-        const isLeft = i % 2 === 0;
+  useGSAP(() => {
+    cardRefs.current.forEach((card, i) => {
+      if (!card) return;
+      const isLeft = i % 2 === 0;
 
-        gsap.fromTo(
-          card,
-          {
-            x: isLeft ? -100 : 100,
-            opacity: 0,
-            rotateY: isLeft ? 8 : -8,
-          },
-          {
-            x: 0,
-            opacity: 1,
-            rotateY: 0,
-            ease: "power3.out",
-            scrollTrigger: {
-              trigger: card,
-              start: "top 85%",
-              end: "top 45%",
-              scrub: 0.5,
-            },
-          }
-        );
-
-        gsap.to(card, {
-          y: -40,
-          ease: "none",
+      gsap.fromTo(
+        card,
+        {
+          x: isLeft ? -100 : 100,
+          opacity: 0,
+          rotateY: isLeft ? 8 : -8,
+        },
+        {
+          x: 0,
+          opacity: 1,
+          rotateY: 0,
+          ease: "power3.out",
           scrollTrigger: {
             trigger: card,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: true,
+            start: "top 85%",
+            end: "top 45%",
+            scrub: 0.5,
           },
-        });
-      });
-    }, sectionRef);
+        }
+      );
 
-    return () => ctx.revert();
-  }, []);
+      gsap.to(card, {
+        y: -40,
+        ease: "none",
+        scrollTrigger: {
+          trigger: card,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
+    });
+  }, { scope: sectionRef, dependencies: [] });
 
   return (
     <section ref={sectionRef} className="relative" style={{ background: "#0a0f1e" }}>
       <div className="sticky top-0 z-0 h-screen w-full overflow-hidden">
         <video
           src="/w/worldmap.mp4"
+          poster="/w/hero.jpg"
           autoPlay
           muted
           playsInline
+          loop
+          preload="metadata"
           className="h-full w-full object-cover"
         />
         <div

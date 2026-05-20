@@ -1,8 +1,6 @@
-"use client";
-
 import Link from "next/link";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { LinkedInIcon, InstagramIcon } from "@/components/icons";
 import { productOrder, productSlugs, type ProductKey } from "@/lib/products";
 
@@ -34,9 +32,11 @@ const legalLinks = [
   { key: "cookiePolicy", href: "/cookie-policy" },
 ] as const;
 
-export default function Footer() {
-  const t = useTranslations("footer");
-  const tProducts = useTranslations("wproducts");
+export default async function Footer() {
+  const [t, tProducts] = await Promise.all([
+    getTranslations("footer"),
+    getTranslations("wproducts"),
+  ]);
 
   return (
     <footer className="bg-secondary">

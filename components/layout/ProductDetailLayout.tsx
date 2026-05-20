@@ -1,10 +1,11 @@
 "use client";
 
-import { useRef, useEffect, useCallback } from "react";
+import { useRef, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { gsap } from "@/lib/gsap";
+import { useGSAP } from "@gsap/react";
 import { ArrowRight } from "@/components/icons";
 import MorphButton from "@/components/ui/MorphButton";
 import FeatureDefinition from "@/components/layout/FeatureDefinition";
@@ -51,87 +52,83 @@ export default function ProductDetailLayout({ productKey }: Props) {
 
   const titleWords = title.split(" ");
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      const heroTl = gsap.timeline({ delay: 0.25 });
-      heroTl.fromTo(
-        ".pd-hero-eyebrow",
-        { y: 20, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }
-      );
-      heroTl.fromTo(
-        ".pd-hero-word",
-        { y: 60, opacity: 0, rotationX: -45 },
-        {
-          y: 0,
-          opacity: 1,
-          rotationX: 0,
-          stagger: 0.06,
-          duration: 0.8,
-          ease: "back.out(1.5)",
+  useGSAP(() => {
+    const heroTl = gsap.timeline({ delay: 0.25 });
+    heroTl.fromTo(
+      ".pd-hero-eyebrow",
+      { y: 20, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.6, ease: "power2.out" }
+    );
+    heroTl.fromTo(
+      ".pd-hero-word",
+      { y: 60, opacity: 0, rotationX: -45 },
+      {
+        y: 0,
+        opacity: 1,
+        rotationX: 0,
+        stagger: 0.06,
+        duration: 0.8,
+        ease: "back.out(1.5)",
+      },
+      "-=0.25"
+    );
+    heroTl.fromTo(
+      ".pd-hero-sub",
+      { y: 30, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.7, ease: "power2.out" },
+      "-=0.4"
+    );
+    heroTl.fromTo(
+      ".pd-hero-line",
+      { scaleX: 0 },
+      { scaleX: 1, duration: 0.8, ease: "power3.inOut" },
+      "-=0.3"
+    );
+
+    gsap.utils.toArray<HTMLElement>(".pd-fade").forEach((el) => {
+      gsap.from(el, {
+        y: 50,
+        opacity: 0,
+        duration: 0.9,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 85%",
+          toggleActions: "play none none reverse",
         },
-        "-=0.25"
-      );
-      heroTl.fromTo(
-        ".pd-hero-sub",
-        { y: 30, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.7, ease: "power2.out" },
-        "-=0.4"
-      );
-      heroTl.fromTo(
-        ".pd-hero-line",
-        { scaleX: 0 },
-        { scaleX: 1, duration: 0.8, ease: "power3.inOut" },
-        "-=0.3"
-      );
-
-      gsap.utils.toArray<HTMLElement>(".pd-fade").forEach((el) => {
-        gsap.from(el, {
-          y: 50,
-          opacity: 0,
-          duration: 0.9,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 85%",
-            toggleActions: "play none none reverse",
-          },
-        });
       });
+    });
 
-      gsap.utils.toArray<HTMLElement>(".pd-case-card").forEach((el, i) => {
-        gsap.from(el, {
-          y: 40,
-          opacity: 0,
-          duration: 0.7,
-          delay: (i % 2) * 0.08,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 88%",
-            toggleActions: "play none none reverse",
-          },
-        });
+    gsap.utils.toArray<HTMLElement>(".pd-case-card").forEach((el, i) => {
+      gsap.from(el, {
+        y: 40,
+        opacity: 0,
+        duration: 0.7,
+        delay: (i % 2) * 0.08,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 88%",
+          toggleActions: "play none none reverse",
+        },
       });
+    });
 
-      gsap.utils.toArray<HTMLElement>(".pd-approach-block").forEach((el, i) => {
-        gsap.from(el, {
-          y: 40,
-          opacity: 0,
-          duration: 0.8,
-          delay: i * 0.08,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: el,
-            start: "top 85%",
-            toggleActions: "play none none reverse",
-          },
-        });
+    gsap.utils.toArray<HTMLElement>(".pd-approach-block").forEach((el, i) => {
+      gsap.from(el, {
+        y: 40,
+        opacity: 0,
+        duration: 0.8,
+        delay: i * 0.08,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 85%",
+          toggleActions: "play none none reverse",
+        },
       });
-    }, pageRef);
-
-    return () => ctx.revert();
-  }, [productKey]);
+    });
+  }, { scope: pageRef, dependencies: [productKey] });
 
   const definitionParts = definition.split(/(?<=[.!?])\s+/);
   const definitionLead = definitionParts.slice(0, 1).join(" ");

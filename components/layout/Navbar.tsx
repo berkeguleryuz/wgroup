@@ -460,15 +460,23 @@ function MobileAccordion({
   const [open, setOpen] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (open && contentRef.current) {
-      gsap.fromTo(
-        contentRef.current,
-        { height: 0, opacity: 0 },
-        { height: "auto", opacity: 1, duration: 0.3, ease: "power2.out" }
-      );
-    }
-  }, [open]);
+  function toggleOpen() {
+    setOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        requestAnimationFrame(() => {
+          if (contentRef.current) {
+            gsap.fromTo(
+              contentRef.current,
+              { height: 0, opacity: 0 },
+              { height: "auto", opacity: 1, duration: 0.3, ease: "power2.out" }
+            );
+          }
+        });
+      }
+      return next;
+    });
+  }
 
   const renderItem = (item: NavLink) => {
     const { name } = resolveLabel(item.key, t, tProducts);
@@ -506,7 +514,7 @@ function MobileAccordion({
   return (
     <div>
       <button
-        onClick={() => setOpen((v) => !v)}
+        onClick={toggleOpen}
         className="flex w-full items-center justify-between rounded-xl px-4 py-4 text-lg font-medium text-white/80 transition-colors hover:bg-white/5 hover:text-white"
         style={{ fontFamily: "var(--font-barlow), system-ui, sans-serif" }}
       >
@@ -574,6 +582,30 @@ export default function Navbar() {
     if (leaveTimeout.current) clearTimeout(leaveTimeout.current);
     setActiveDropdown(key);
     setHoveredItem(null);
+    requestAnimationFrame(() => {
+      const panel = panelRef.current;
+      if (!panel) return;
+      gsap.fromTo(
+        panel,
+        { opacity: 0, y: -10 },
+        { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }
+      );
+      const items = panel.querySelectorAll("[data-menu-item]");
+      if (items.length) {
+        gsap.fromTo(
+          items,
+          { opacity: 0, y: 10 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.35,
+            stagger: 0.04,
+            ease: "power2.out",
+            delay: 0.08,
+          }
+        );
+      }
+    });
   }, []);
 
   const startClose = useCallback(() => {
@@ -622,35 +654,9 @@ export default function Navbar() {
     };
   }, [mobileOpen]);
 
-  useEffect(() => {
-    if (activeDropdown && panelRef.current) {
-      const panel = panelRef.current;
-      gsap.fromTo(
-        panel,
-        { opacity: 0, y: -10 },
-        { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }
-      );
-      const items = panel.querySelectorAll("[data-menu-item]");
-      if (items.length) {
-        gsap.fromTo(
-          items,
-          { opacity: 0, y: 10 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.35,
-            stagger: 0.04,
-            ease: "power2.out",
-            delay: 0.08,
-          }
-        );
-      }
-    }
-  }, [activeDropdown]);
-
-  function closeMobile() {
+  const closeMobile = useCallback(() => {
     setMobileOpen(false);
-  }
+  }, []);
 
   const panelProps: PanelProps = {
     t,
@@ -692,7 +698,6 @@ export default function Navbar() {
                 width={140}
                 height={65}
                 className="h-9 w-auto transition-opacity duration-300 group-hover:opacity-80"
-                priority
               />
             </Link>
 

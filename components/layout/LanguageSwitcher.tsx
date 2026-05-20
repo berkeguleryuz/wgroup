@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { useLocale } from "next-intl";
 import { Globe } from "@/components/icons";
 import { gsap } from "@/lib/gsap";
 
@@ -12,23 +13,11 @@ const languages = [
 
 type Locale = (typeof languages)[number]["code"];
 
-function getCurrentLocale(): Locale {
-  if (typeof document !== "undefined") {
-    const match = document.cookie.match(/(?:^|;\s*)locale=([^;]*)/);
-    if (match) return match[1] as Locale;
-  }
-  return "en";
-}
-
 export default function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
+  const locale = useLocale() as Locale;
   const [isOpen, setIsOpen] = useState(false);
-  const [current, setCurrent] = useState<Locale>("en");
   const dropdownRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setCurrent(getCurrentLocale());
-  }, []);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -43,15 +32,23 @@ export default function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  useEffect(() => {
-    if (isOpen && panelRef.current) {
-      gsap.fromTo(
-        panelRef.current,
-        { opacity: 0, y: -6, scale: 0.95 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.2, ease: "power3.out" }
-      );
-    }
-  }, [isOpen]);
+  function openPanel() {
+    setIsOpen(true);
+    requestAnimationFrame(() => {
+      if (panelRef.current) {
+        gsap.fromTo(
+          panelRef.current,
+          { opacity: 0, y: -6, scale: 0.95 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.2, ease: "power3.out" }
+        );
+      }
+    });
+  }
+
+  function togglePanel() {
+    if (isOpen) setIsOpen(false);
+    else openPanel();
+  }
 
   function switchLocale(locale: Locale) {
     document.cookie = `locale=${locale};path=/;max-age=31536000;samesite=lax`;
@@ -60,12 +57,12 @@ export default function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
     window.location.reload();
   }
 
-  const currentLang = languages.find((l) => l.code === current) ?? languages[0];
+  const localeLang = languages.find((l) => l.code === locale) ?? languages[0];
 
   return (
     <div className="relative" ref={dropdownRef}>
       <button
-        onClick={() => setIsOpen((prev) => !prev)}
+        onClick={togglePanel}
         className={`flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-all duration-200 ${
           isOpen
             ? "bg-white/15 text-white"
@@ -77,7 +74,7 @@ export default function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
         aria-haspopup="listbox"
       >
         <Globe className="h-3.5 w-3.5" />
-        <span>{currentLang.label}</span>
+        <span>{localeLang.label}</span>
       </button>
 
       {isOpen && (
@@ -91,7 +88,7 @@ export default function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
           }}
         >
           {languages.map((lang) => {
-            const isActive = current === lang.code;
+            const isActive = locale === lang.code;
             return (
               <button
                 key={lang.code}

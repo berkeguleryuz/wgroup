@@ -1,7 +1,8 @@
 "use client";
 
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
 
 interface AnimatedTitleProps {
   title: string;
@@ -14,30 +15,26 @@ export default function AnimatedTitle({
 }: AnimatedTitleProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      const titleAnimation = gsap.timeline({
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "100 bottom",
-          end: "center bottom",
-          toggleActions: "play none none reverse",
-        },
-      });
+  useGSAP(() => {
+    const titleAnimation = gsap.timeline({
+      scrollTrigger: {
+        trigger: containerRef.current,
+        start: "100 bottom",
+        end: "center bottom",
+        toggleActions: "play none none reverse",
+      },
+    });
 
-      titleAnimation.to(
-        containerRef.current!.querySelectorAll(".animated-word"),
-        {
-          opacity: 1,
-          transform: "translate3d(0,0,0) rotateY(0deg) rotateX(0deg)",
-          ease: "sine.inOut",
-          stagger: 0.02,
-        }
-      );
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, []);
+    titleAnimation.to(
+      containerRef.current!.querySelectorAll(".animated-word"),
+      {
+        opacity: 1,
+        transform: "translate3d(0,0,0) rotateY(0deg) rotateX(0deg)",
+        ease: "sine.inOut",
+        stagger: 0.02,
+      }
+    );
+  }, { scope: containerRef, dependencies: [] });
 
   return (
     <div ref={containerRef} className={`animated-title ${containerClass}`}>
