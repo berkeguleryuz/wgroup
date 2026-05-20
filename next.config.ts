@@ -5,7 +5,17 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
   experimental: {
-    optimizePackageImports: ["gsap"],
+    optimizePackageImports: [
+      "gsap",
+      "@gsap/react",
+      "lottie-react",
+      "@tsparticles/react",
+      "@tsparticles/slim",
+      "next-intl",
+    ],
+  },
+  images: {
+    formats: ["image/avif", "image/webp"],
   },
 };
 

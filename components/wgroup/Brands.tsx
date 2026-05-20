@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { useGSAP } from "@gsap/react";
 import { useTranslations } from "next-intl";
 import { ArrowRight } from "@/components/icons";
 
@@ -163,8 +164,7 @@ export default function Brands() {
   const t = useTranslations("brands");
   const sectionRef = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
+  useGSAP(() => {
       gsap.from(".brand-icon-circle", {
         scale: 0,
         opacity: 0,
@@ -221,10 +221,7 @@ export default function Brands() {
           },
         });
       }
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
+  }, { scope: sectionRef, dependencies: [] });
 
   return (
     <section

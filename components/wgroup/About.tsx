@@ -3,6 +3,7 @@
 import { useRef, useEffect, useCallback, useState } from "react";
 import Image from "next/image";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { useGSAP } from "@gsap/react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 
@@ -14,6 +15,7 @@ const Sparkles = dynamic(
 
 const pillarLotties = ["/lottie/target.json", "/lottie/lightbulb.json", "/lottie/trending-up.json"] as const;
 const pillarColors = ["var(--primary)", "var(--accent-purple)", "var(--accent-teal)"] as const;
+const lottieRendererSettings = { preserveAspectRatio: "xMidYMid slice" } as const;
 
 const bracketSize = 24;
 const bracketWidth = 2;
@@ -137,7 +139,7 @@ function PillarCard({
                 loop
                 autoplay
                 style={{ width: 56, height: 56 }}
-                rendererSettings={{ preserveAspectRatio: "xMidYMid slice" }}
+                rendererSettings={lottieRendererSettings}
               />
             )}
           </div>
@@ -162,88 +164,88 @@ export default function About() {
   const sectionRef = useRef<HTMLElement>(null);
   const imageRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        ".about-heading",
-        { y: 50, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.8,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: ".about-heading",
-            start: "top 85%",
-            toggleActions: "play none none reverse",
-          },
-        }
-      );
-
-      gsap.fromTo(
-        ".about-text",
-        { y: 40, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.7,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: ".about-text",
-            start: "top 85%",
-            toggleActions: "play none none reverse",
-          },
-        }
-      );
-
-      if (imageRef.current) {
-        gsap.set(imageRef.current, {
-          clipPath: "polygon(38% 30%, 62% 30%, 62% 70%, 38% 70%)",
-        });
-        gsap.to(imageRef.current, {
-          clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
-          ease: "power2.inOut",
-          scrollTrigger: {
-            trigger: imageRef.current,
-            start: "top 70%",
-            end: "bottom 30%",
-            scrub: 1,
-          },
-        });
-      }
-
-      const pillarCards = gsap.utils.toArray<HTMLElement>(".pillar-card");
-      if (pillarCards.length) {
-        gsap.set(pillarCards, { opacity: 0, y: 60 });
-        ScrollTrigger.create({
-          trigger: pillarCards[0],
+  useGSAP(() => {
+    gsap.fromTo(
+      ".about-heading",
+      { y: 50, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.8,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: ".about-heading",
           start: "top 85%",
-          once: true,
-          onEnter: () => {
-            gsap.to(pillarCards, {
-              y: 0,
-              opacity: 1,
-              stagger: 0.15,
-              duration: 0.8,
-              ease: "back.out(1.2)",
-            });
-          },
-        });
+          toggleActions: "play none none reverse",
+        },
       }
+    );
 
-      gsap.utils.toArray<HTMLElement>(".pillar-icon").forEach((icon) => {
-        gsap.to(icon, {
-          y: -5,
-          duration: 2,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-        });
+    gsap.fromTo(
+      ".about-text",
+      { y: 40, opacity: 0 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.7,
+        ease: "power2.out",
+        scrollTrigger: {
+          trigger: ".about-text",
+          start: "top 85%",
+          toggleActions: "play none none reverse",
+        },
+      }
+    );
+
+    if (imageRef.current) {
+      gsap.set(imageRef.current, {
+        clipPath: "polygon(38% 30%, 62% 30%, 62% 70%, 38% 70%)",
+        willChange: "clip-path",
       });
-    }, sectionRef);
+      gsap.to(imageRef.current, {
+        clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)",
+        duration: 1.2,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: imageRef.current,
+          start: "top 75%",
+          once: true,
+        },
+        onComplete: () => {
+          if (imageRef.current) imageRef.current.style.willChange = "auto";
+        },
+      });
+    }
 
-    return () => ctx.revert();
-  }, []);
+    const pillarCards = gsap.utils.toArray<HTMLElement>(".pillar-card");
+    if (pillarCards.length) {
+      gsap.set(pillarCards, { opacity: 0, y: 60 });
+      ScrollTrigger.create({
+        trigger: pillarCards[0],
+        start: "top 85%",
+        once: true,
+        onEnter: () => {
+          gsap.to(pillarCards, {
+            y: 0,
+            opacity: 1,
+            stagger: 0.15,
+            duration: 0.8,
+            ease: "back.out(1.2)",
+          });
+        },
+      });
+    }
+
+    gsap.utils.toArray<HTMLElement>(".pillar-icon").forEach((icon) => {
+      gsap.to(icon, {
+        y: -5,
+        duration: 2,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+      });
+    });
+  }, { scope: sectionRef, dependencies: [] });
 
   return (
     <>
@@ -262,7 +264,7 @@ export default function About() {
         <div className="pointer-events-none absolute inset-0">
           <Sparkles
             className="h-full w-full"
-            density={60}
+            density={30}
             size={1}
             speed={0.3}
             opacity={0.4}
@@ -275,6 +277,7 @@ export default function About() {
       <section
         ref={sectionRef}
         className="relative overflow-hidden bg-secondary py-28"
+        style={{ contain: "paint" }}
       >
 
       <div className="pointer-events-none absolute inset-x-0 top-0 h-105">
@@ -302,7 +305,7 @@ export default function About() {
 
         <Sparkles
           className="absolute inset-0"
-          density={100}
+          density={50}
           size={1.2}
           speed={0.3}
           opacity={0.4}

@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { useRef } from "react";
 import { gsap } from "@/lib/gsap";
+import { useGSAP } from "@gsap/react";
 import PageLayout from "./PageLayout";
 
 interface ProductLayoutProps {
@@ -25,33 +26,29 @@ export default function ProductLayout({
 }: ProductLayoutProps) {
   const detailsRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useGSAP(() => {
     if (!detailsRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.from(".product-detail", {
-        y: 30,
-        opacity: 0,
-        stagger: 0.1,
-        duration: 0.6,
-        ease: "power2.out",
-      });
+    gsap.from(".product-detail", {
+      y: 30,
+      opacity: 0,
+      stagger: 0.1,
+      duration: 0.6,
+      ease: "power2.out",
+    });
 
-      gsap.from(".product-module", {
-        y: 40,
-        opacity: 0,
-        stagger: 0.08,
-        duration: 0.6,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: ".product-module",
-          start: "top 85%",
-          toggleActions: "play none none reverse",
-        },
-      });
-    }, detailsRef);
-
-    return () => ctx.revert();
-  }, []);
+    gsap.from(".product-module", {
+      y: 40,
+      opacity: 0,
+      stagger: 0.08,
+      duration: 0.6,
+      ease: "power2.out",
+      scrollTrigger: {
+        trigger: ".product-module",
+        start: "top 85%",
+        toggleActions: "play none none reverse",
+      },
+    });
+  }, { scope: detailsRef, dependencies: [] });
 
   return (
     <PageLayout title={title} heroImage={heroImage}>

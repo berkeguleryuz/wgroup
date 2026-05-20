@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { useRef } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { useGSAP } from "@gsap/react";
 import Image from "next/image";
 import { ArrowRight, ArrowUpRight } from "@/components/icons";
 import Link from "next/link";
@@ -14,9 +15,10 @@ function BrainVisual() {
     <div className="brain-visual pointer-events-none absolute inset-0">
       <Image
         src="/w/hero.jpg"
-        alt=""
+        alt="WGroup industrial transformation hero"
         fill
         priority
+        fetchPriority="high"
         className="brain-img object-cover opacity-0"
         style={{ filter: "brightness(1.05)" }}
         sizes="100vw"
@@ -43,8 +45,7 @@ export default function Hero() {
   const containerRef = useRef<HTMLDivElement>(null);
   const t = useTranslations("hero");
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
+  useGSAP(() => {
       gsap.set("#video-frame", {
         clipPath: "polygon(0 0, 100% 0%, 100% 75%, 0 100%)",
         borderRadius: "0 0 50% 50%",
@@ -123,10 +124,7 @@ export default function Hero() {
           scrub: 1,
         },
       });
-    }, containerRef);
-
-    return () => ctx.revert();
-  }, []);
+  }, { scope: containerRef, dependencies: [] });
 
   return (
     <div ref={containerRef} className="relative h-dvh w-screen overflow-x-hidden">

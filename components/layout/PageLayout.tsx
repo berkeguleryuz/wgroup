@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { useRef } from "react";
 import Image from "next/image";
 import { gsap } from "@/lib/gsap";
+import { useGSAP } from "@gsap/react";
 
 interface PageLayoutProps {
   title: string;
@@ -27,78 +28,73 @@ export default function PageLayout({
 
   const words = title.split(" ");
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.utils.toArray<HTMLElement>(".page-blob").forEach((blob, i) => {
-        gsap.to(blob, {
-          y: `random(-20, 20)`,
-          x: `random(-15, 15)`,
-          duration: gsap.utils.random(4, 6),
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-          delay: i * 0.3,
-        });
+  useGSAP(() => {
+    gsap.utils.toArray<HTMLElement>(".page-blob").forEach((blob, i) => {
+      gsap.to(blob, {
+        y: `random(-20, 20)`,
+        x: `random(-15, 15)`,
+        duration: gsap.utils.random(4, 6),
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+        delay: i * 0.3,
       });
+    });
 
-      const tl = gsap.timeline({ delay: 0.2 });
+    const tl = gsap.timeline({ delay: 0.2 });
 
-      tl.from(".page-title-word", {
-        y: 80,
-        opacity: 0,
-        rotationX: -60,
-        stagger: 0.06,
-        duration: 0.8,
-        ease: "back.out(1.7)",
-        force3D: true,
-      });
+    tl.from(".page-title-word", {
+      y: 80,
+      opacity: 0,
+      rotationX: -60,
+      stagger: 0.06,
+      duration: 0.8,
+      ease: "back.out(1.7)",
+      force3D: true,
+    });
 
-      if (subtitle) {
-        tl.from(
-          ".page-hero-subtitle",
-          { y: 30, opacity: 0, duration: 0.6, ease: "power2.out" },
-          "-=0.3"
-        );
-      }
-
+    if (subtitle) {
       tl.from(
-        ".page-hero-line",
-        { scaleX: 0, duration: 0.8, ease: "power3.inOut" },
-        "-=0.4"
+        ".page-hero-subtitle",
+        { y: 30, opacity: 0, duration: 0.6, ease: "power2.out" },
+        "-=0.3"
       );
+    }
 
-      gsap.utils.toArray<HTMLElement>(".page-sparkle").forEach((dot, i) => {
-        gsap.to(dot, {
-          opacity: gsap.utils.random(0.2, 1),
-          scale: gsap.utils.random(0.8, 2),
-          duration: gsap.utils.random(1.5, 3),
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-          delay: i * 0.2,
+    tl.from(
+      ".page-hero-line",
+      { scaleX: 0, duration: 0.8, ease: "power3.inOut" },
+      "-=0.4"
+    );
+
+    gsap.utils.toArray<HTMLElement>(".page-sparkle").forEach((dot, i) => {
+      gsap.to(dot, {
+        opacity: gsap.utils.random(0.2, 1),
+        scale: gsap.utils.random(0.8, 2),
+        duration: gsap.utils.random(1.5, 3),
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+        delay: i * 0.2,
+      });
+    });
+
+    gsap.utils
+      .toArray<HTMLElement>(".page-content-block")
+      .forEach((block) => {
+        gsap.from(block, {
+          y: 60,
+          opacity: 0,
+          duration: 0.8,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: block,
+            start: "top 85%",
+            toggleActions: "play none none reverse",
+          },
         });
       });
-
-      gsap.utils
-        .toArray<HTMLElement>(".page-content-block")
-        .forEach((block) => {
-          gsap.from(block, {
-            y: 60,
-            opacity: 0,
-            duration: 0.8,
-            ease: "power2.out",
-            scrollTrigger: {
-              trigger: block,
-              start: "top 85%",
-              toggleActions: "play none none reverse",
-            },
-          });
-        });
-
-    }, heroRef);
-
-    return () => ctx.revert();
-  }, [subtitle]);
+  }, { scope: heroRef, dependencies: [subtitle] });
 
   return (
     <>

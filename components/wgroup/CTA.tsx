@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useEffect } from "react";
+import { useRef } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { useGSAP } from "@gsap/react";
 import { ArrowRight } from "@/components/icons";
 import MorphButton from "@/components/ui/MorphButton";
 
@@ -11,31 +12,27 @@ export default function CTA() {
   const sectionRef = useRef<HTMLElement>(null);
   const t = useTranslations("homeCta");
 
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.from(".cta-content", {
-        y: 50,
-        opacity: 0,
-        duration: 0.8,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: ".cta-content",
-          start: "top 85%",
-          toggleActions: "play none none reverse",
-        },
-      });
+  useGSAP(() => {
+    gsap.from(".cta-content", {
+      y: 50,
+      opacity: 0,
+      duration: 0.8,
+      ease: "power2.out",
+      scrollTrigger: {
+        trigger: ".cta-content",
+        start: "top 85%",
+        toggleActions: "play none none reverse",
+      },
+    });
 
-      gsap.to(".cta-blob", {
-        x: "random(-20, 20)",
-        y: "random(-20, 20)",
-        duration: 4,
-        stagger: { each: 0.5, repeat: -1, yoyo: true },
-        ease: "sine.inOut",
-      });
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
+    gsap.to(".cta-blob", {
+      x: "random(-20, 20)",
+      y: "random(-20, 20)",
+      duration: 4,
+      stagger: { each: 0.5, repeat: -1, yoyo: true },
+      ease: "sine.inOut",
+    });
+  }, { scope: sectionRef, dependencies: [] });
 
   return (
     <section

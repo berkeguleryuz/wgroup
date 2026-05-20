@@ -1,12 +1,11 @@
-"use client";
-
-import { use, useRef, useEffect } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
-import { gsap } from "@/lib/gsap";
+import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { ArrowLeft } from "@/components/icons";
 import PageLayout from "@/components/layout/PageLayout";
+import AnimateOnScroll from "@/components/layout/AnimateOnScroll";
 import { blogArticles } from "@/lib/blog";
 
 const categoryImages: Record<string, string> = {
@@ -15,56 +14,39 @@ const categoryImages: Record<string, string> = {
   qualityManagement: "/w-new/wn1.webp",
 };
 
-export default function BlogDetailPage({
+export function generateStaticParams() {
+  return blogArticles.map((a) => ({ slug: a.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const article = blogArticles.find((a) => a.slug === slug);
+  if (!article) return {};
+  const t = await getTranslations("blog");
+  const key = article.translationKey;
+  return {
+    title: t(`articles.${key}.title`),
+    description: t(`articles.${key}.p1`),
+  };
+}
+
+export default async function BlogDetailPage({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = use(params);
-  const t = useTranslations("blog");
-  const sectionRef = useRef<HTMLDivElement>(null);
-
+  const { slug } = await params;
   const article = blogArticles.find((a) => a.slug === slug);
 
-  useEffect(() => {
-    if (!sectionRef.current) return;
-    const ctx = gsap.context(() => {
-      gsap.from(".blog-block", {
-        y: 30,
-        opacity: 0,
-        stagger: 0.1,
-        duration: 0.6,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: ".blog-block",
-          start: "top 85%",
-          toggleActions: "play none none reverse",
-        },
-      });
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
-
   if (!article) {
-    return (
-      <PageLayout title="Article Not Found">
-        <div className="py-12 text-center">
-          <p className="mb-6 text-lg text-muted">
-            The article you are looking for does not exist.
-          </p>
-          <Link
-            href="/blog"
-            className="inline-flex items-center gap-2 font-medium text-primary hover:underline"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to Blog
-          </Link>
-        </div>
-      </PageLayout>
-    );
+    notFound();
   }
 
+  const t = await getTranslations("blog");
   const key = article.translationKey;
 
   const paragraphs: { heading?: string; text: string }[] = [];
@@ -81,7 +63,7 @@ export default function BlogDetailPage({
 
   return (
     <PageLayout title={t(`articles.${key}.title`)}>
-      <div ref={sectionRef}>
+      <AnimateOnScroll selector=".blog-block">
         <div className="page-content-block mb-8">
           <Link
             href="/blog"
@@ -133,7 +115,7 @@ export default function BlogDetailPage({
             Back to Blog
           </Link>
         </div>
-      </div>
+      </AnimateOnScroll>
     </PageLayout>
   );
 }
