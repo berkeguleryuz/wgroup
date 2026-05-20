@@ -6,7 +6,13 @@ import BlogListClient from "@/components/blog/BlogListClient";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("blog");
-  return { title: t("title"), description: t("eyebrow") };
+  const title = `${t("title")} ${t("titleHighlight")}`;
+  const description = "Articles, news and industry perspectives from WGroup GmbH on quality management, AI, digital transformation, and automotive manufacturing.";
+  return {
+    title,
+    description,
+    openGraph: { title: `${title} | WGroup GmbH`, description },
+  };
 }
 
 export default async function BlogPage() {
