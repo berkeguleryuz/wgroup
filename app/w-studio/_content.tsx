@@ -128,6 +128,7 @@ export default function WStudioContent() {
 
                 <div className="h-10 w-px shrink-0 bg-white/8 transition-colors duration-300 group-hover:bg-primary/30" />
 
+
                 <h3 className="flex-1 text-lg font-semibold leading-snug text-white/80 transition-colors duration-300 group-hover:text-white sm:text-xl"
                   style={{ fontFamily: "var(--font-barlow), system-ui, sans-serif" }}>
                   {cap}
