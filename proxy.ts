@@ -1,11 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { defaultLocale, locales, type Locale } from "./i18n/config";
 
+function applyEdgeCache(response: NextResponse, locale: Locale) {
+  response.headers.set(
+    "Cache-Control",
+    "public, s-maxage=3600, stale-while-revalidate=86400"
+  );
+  response.headers.set("Vary", "Cookie");
+  response.headers.set("x-locale", locale);
+  return response;
+}
+
 export function proxy(request: NextRequest) {
   const localeCookie = request.cookies.get("locale")?.value as Locale | undefined;
 
   if (localeCookie && locales.includes(localeCookie)) {
-    return NextResponse.next();
+    return applyEdgeCache(NextResponse.next(), localeCookie);
   }
 
   // x-vercel-ip-country is set by Vercel at the edge; falls back to accept-language
@@ -31,7 +41,7 @@ export function proxy(request: NextRequest) {
     maxAge: 60 * 60 * 24 * 365,
     sameSite: "lax",
   });
-  return response;
+  return applyEdgeCache(response, detectedLocale);
 }
 
 export const config = {
