@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useCallback } from "react";
+import { useRef, useCallback, useEffect, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -526,6 +526,54 @@ const ADV_DECORATIONS = [
   NodeNetworkDecoration,
 ];
 
+function DecorationFrame({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node) return;
+    const svg = node.querySelector("svg") as SVGSVGElement | null;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const setPaused = (paused: boolean) => {
+      if (paused) {
+        node.classList.add("pd-decor-paused");
+        svg?.pauseAnimations?.();
+      } else {
+        node.classList.remove("pd-decor-paused");
+        svg?.unpauseAnimations?.();
+      }
+    };
+
+    if (reduced.matches) {
+      setPaused(true);
+      return;
+    }
+
+    setPaused(true);
+
+    const io = new IntersectionObserver(
+      ([entry]) => setPaused(!entry.isIntersecting),
+      { rootMargin: "200px 0px" }
+    );
+    io.observe(node);
+
+    const onReducedChange = () => setPaused(reduced.matches);
+    reduced.addEventListener?.("change", onReducedChange);
+
+    return () => {
+      io.disconnect();
+      reduced.removeEventListener?.("change", onReducedChange);
+    };
+  }, []);
+
+  return (
+    <div ref={ref} className="pd-decor-frame">
+      {children}
+    </div>
+  );
+}
+
 function AdvantageStrata({
   index,
   title,
@@ -547,7 +595,9 @@ function AdvantageStrata({
         flipped ? "sm:justify-end" : "sm:justify-start"
       }`}
     >
-      <Decoration />
+      <DecorationFrame>
+        <Decoration />
+      </DecorationFrame>
     </div>
   );
 

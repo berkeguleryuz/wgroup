@@ -161,6 +161,18 @@ h1, h2, h3, h4, h5, h6 {
   50%      { transform: translateY(-6px); }
 }
 
+.pd-decor-paused,
+.pd-decor-paused * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-decor-frame,
+  .pd-decor-frame * {
+    animation-play-state: paused !important;
+  }
+}
+
 .corner-border {
   position: relative;
 }
