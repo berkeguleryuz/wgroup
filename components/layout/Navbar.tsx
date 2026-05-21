@@ -804,6 +804,10 @@ export default function Navbar() {
 
           <div className="mx-6 h-px bg-white/6" />
 
+          <div className="flex justify-end px-6 pt-4">
+            <LanguageSwitcher dark />
+          </div>
+
           <div className="flex-1 px-6 py-6">
             <nav className="space-y-1">
               {navItems.map((item) =>
@@ -834,16 +838,13 @@ export default function Navbar() {
           <div className="shrink-0 border-t border-white/6 px-6 py-6">
             <Link
               href="/contact"
-              className="mb-5 flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-accent-teal px-6 py-3.5 text-base font-semibold text-white shadow-lg shadow-primary/20"
+              className="flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-primary to-accent-teal px-6 py-3.5 text-base font-semibold text-white shadow-lg shadow-primary/20"
               style={{ fontFamily: "var(--font-barlow), system-ui, sans-serif" }}
               onClick={closeMobile}
             >
               {t("contact")}
               <ArrowRight className="h-4 w-4" />
             </Link>
-            <div className="flex items-center justify-center">
-              <LanguageSwitcher dark />
-            </div>
           </div>
         </div>
       )}

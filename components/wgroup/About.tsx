@@ -249,9 +249,9 @@ export default function About() {
 
   return (
     <>
-      <div className="relative z-20 -mt-50 overflow-visible">
+      <div className="relative z-20 -mt-16 sm:-mt-50 overflow-x-clip">
         <svg
-          className="block w-full h-50"
+          className="block w-full h-16 sm:h-50"
           viewBox="0 0 1440 80"
           fill="none"
           preserveAspectRatio="none"
