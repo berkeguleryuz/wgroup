@@ -127,10 +127,10 @@ export default function Hero() {
   }, { scope: containerRef, dependencies: [] });
 
   return (
-    <div ref={containerRef} className="relative h-dvh w-screen overflow-x-hidden">
+    <div ref={containerRef} className="relative h-dvh w-full overflow-x-clip">
       <div
         id="video-frame"
-        className="relative z-10 h-dvh w-screen overflow-hidden bg-background"
+        className="relative z-10 h-dvh w-full overflow-hidden bg-background"
       >
         <BrainVisual />
 

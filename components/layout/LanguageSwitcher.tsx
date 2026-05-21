@@ -13,7 +13,7 @@ const languages = [
 
 type Locale = (typeof languages)[number]["code"];
 
-export default function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
+export default function LanguageSwitcher({ dark = false, up = false }: { dark?: boolean; up?: boolean }) {
   const locale = useLocale() as Locale;
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -38,7 +38,7 @@ export default function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
       if (panelRef.current) {
         gsap.fromTo(
           panelRef.current,
-          { opacity: 0, y: -6, scale: 0.95 },
+          { opacity: 0, y: up ? 6 : -6, scale: 0.95 },
           { opacity: 1, y: 0, scale: 1, duration: 0.2, ease: "power3.out" }
         );
       }
@@ -80,7 +80,9 @@ export default function LanguageSwitcher({ dark = false }: { dark?: boolean }) {
       {isOpen && (
         <div
           ref={panelRef}
-          className="absolute right-0 top-full z-50 mt-3 w-40 overflow-hidden rounded-2xl p-1.5 shadow-2xl"
+          className={`absolute right-0 z-50 w-40 overflow-hidden rounded-2xl p-1.5 shadow-2xl ${
+            up ? "bottom-full mb-3" : "top-full mt-3"
+          }`}
           style={{
             background: "rgba(12, 17, 30, 0.96)",
             backdropFilter: "blur(24px)",
