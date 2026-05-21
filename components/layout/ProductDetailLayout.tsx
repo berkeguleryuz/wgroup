@@ -251,7 +251,7 @@ export default function ProductDetailLayout({ productKey }: Props) {
           </h1>
 
           <p
-            className="pd-hero-sub mx-auto max-w-2xl text-lg text-white/55 sm:text-xl opacity-0"
+            className="pd-hero-sub mx-auto max-w-2xl text-lg text-white sm:text-xl opacity-0"
             style={{ fontFamily: "var(--font-barlow), system-ui, sans-serif" }}
           >
             {tagline}
