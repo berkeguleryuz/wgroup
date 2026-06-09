@@ -5,7 +5,7 @@ import Content from "./_content";
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("about");
   const title = `${t("title")} ${t("titleHighlight")}`;
-  const description = t("intro");
+  const description = t("p1");
   return {
     title,
     description,

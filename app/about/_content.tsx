@@ -10,6 +10,7 @@ import PageLayout from "@/components/layout/PageLayout";
 const Lottie = dynamic(() => import("lottie-react"), { ssr: false });
 import { ArrowRight } from "@/components/icons";
 import MorphButton from "@/components/ui/MorphButton";
+import BrandFilm from "@/components/wgroup/BrandFilm";
 
 const statLotties = [
   "/lottie/lightbulb.json",
@@ -165,6 +166,7 @@ function StatItem({
 
 export default function AboutContent() {
   const t = useTranslations("about");
+  const tw = useTranslations("whatWeDo");
   const sectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -230,6 +232,13 @@ export default function AboutContent() {
               label={stat.label}
             />
           ))}
+        </div>
+
+        <div className="page-content-block mb-16">
+          <BrandFilm
+            caption={tw("imageCaption")}
+            className="aspect-video w-full border-2 border-black shadow-2xl shadow-black/10"
+          />
         </div>
 
         <div className="page-content-block">
