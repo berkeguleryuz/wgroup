@@ -1,11 +1,11 @@
 "use client";
 
 import { useRef, useEffect, useCallback, useState } from "react";
-import Image from "next/image";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useGSAP } from "@gsap/react";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
+import BrandFilm from "@/components/wgroup/BrandFilm";
 
 const Lottie = dynamic(() => import("lottie-react"), { ssr: false });
 const Sparkles = dynamic(
@@ -351,29 +351,11 @@ export default function About() {
         </div>
 
         <div className="mt-16">
-          <div
+          <BrandFilm
             ref={imageRef}
-            className="relative mx-auto h-[50vh] w-full overflow-hidden rounded-3xl will-change-clip-path"
-          >
-            <Image
-              src="/w-new/w1.webp"
-              alt="WGroup"
-              fill
-              className="object-cover"
-              sizes="100vw"
-            />
-            <div className="absolute inset-0 bg-linear-to-t from-secondary/60 via-transparent to-transparent" />
-            <div className="absolute bottom-8 left-8 z-10">
-              <span
-                className="text-sm font-semibold tracking-widest text-white/60"
-                style={{
-                  fontFamily: "var(--font-barlow), system-ui, sans-serif",
-                }}
-              >
-                {t("imageCaption")}
-              </span>
-            </div>
-          </div>
+            caption={t("imageCaption")}
+            className="mx-auto h-[50vh] w-full will-change-clip-path"
+          />
         </div>
 
         <div className="relative mx-auto mt-24 max-w-5xl">
